@@ -14,7 +14,7 @@
   ];
 
   const thesis = [
-    'Software Engineer and Independent Researcher.',
+    
   ];
 
   function formatDate(str) {
