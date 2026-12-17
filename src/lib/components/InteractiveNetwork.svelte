@@ -3,6 +3,7 @@
 
   let canvas;
   let container;
+  let stage;
 
   // Universally supported single-cell glyphs ordered from sparse substrate to dense peaks
   const GLYPHS = ['·', ':', '∘', '─', '╱', '╲', '≺', '⊢', '≡', '∃', '∀', 'Δ', 'Σ', 'Π', 'ω', '◈'];
@@ -98,7 +99,7 @@
     let destroyed = false;
 
     let width = 0;
-    let height = 350;
+    let height = 430;
     let dpr = 1;
 
     // Grid system (kept identical in density & KG capability)
@@ -367,8 +368,8 @@
 
     function resize() {
       if (!container || !canvas) return;
-      width = container.clientWidth;
-      height = 350;
+      width = stage ? stage.clientWidth : container.clientWidth;
+      height = stage ? stage.clientHeight || 430 : 430;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
@@ -990,34 +991,95 @@
   });
 </script>
 
-<div class="network-container" bind:this={container}>
-  <canvas bind:this={canvas}></canvas>
-  <div class="network-legend">
-    <div class="legend-item">
-      <span class="dot grid-dot"></span> Arithmetical Field
-    </div>
-    <div class="legend-item legend-jumps">
-      <span class="dot accent-dot"></span> Turing Jumps
-    </div>
-    <div class="legend-item">
-      <span class="dot node-dot"></span> Activation Clusters
-    </div>
-    <div class="legend-item font-mono">
-      <span>&Delta;<sub>0</sub><sup>0</sup> &rarr; &Delta;<sub>1</sub><sup>1</sup> (&omega;<sub>1</sub><sup>CK</sup>)</span>
-    </div>
+<figure class="network-plate" bind:this={container} aria-label="Interactive Arithmetical Hierarchy field">
+  <div class="plate-header">
+    <span class="plate-title">
+      <span class="plate-id">FIG. 00</span>
+      <span>ARITHMETICAL HIERARCHY</span>
+    </span>
+    <span class="plate-formula">&Delta;<sub>0</sub><sup>0</sup> &rarr; &Delta;<sub>1</sub><sup>1</sup> (&omega;<sub>1</sub><sup>CK</sup>)</span>
   </div>
-</div>
+
+  <div class="canvas-stage" bind:this={stage}>
+    <canvas bind:this={canvas}></canvas>
+  </div>
+
+  <div class="plate-footer">
+    <div class="network-legend">
+      <div class="legend-item">
+        <span class="dot grid-dot"></span> Arithmetical Field
+      </div>
+      <div class="legend-item legend-jumps">
+        <span class="dot accent-dot"></span> Turing Jumps
+      </div>
+      <div class="legend-item">
+        <span class="dot node-dot"></span> Activation Clusters
+      </div>
+    </div>
+    <span class="plate-hint">Hover to perturb</span>
+  </div>
+</figure>
 
 <style>
-  .network-container {
+  .network-plate {
     width: 100%;
     position: relative;
     background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 4px;
     overflow: hidden;
-    margin: 24px 0;
+    margin: 0;
     transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .plate-header,
+  .plate-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px;
+    font-size: 0.625rem;
+    font-family: var(--font-mono);
+    color: var(--text-subtle);
+    letter-spacing: 0.04em;
+  }
+
+  .plate-header {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plate-footer {
+    border-top: 1px solid var(--border);
+  }
+
+  .plate-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+  }
+
+  .plate-id {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .plate-formula {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .plate-header sub,
+  .plate-header sup {
+    font-size: 0.72em;
+    line-height: 0;
+  }
+
+  .canvas-stage {
+    width: 100%;
+    height: 430px;
+    position: relative;
   }
 
   canvas {
@@ -1026,16 +1088,10 @@
   }
 
   .network-legend {
-    position: absolute;
-    bottom: 12px;
-    right: 16px;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 14px;
-    pointer-events: none;
-    font-size: 0.625rem;
-    font-family: var(--font-mono);
-    color: var(--text-subtle);
   }
 
   .legend-item {
@@ -1045,10 +1101,10 @@
     white-space: nowrap;
   }
 
-  .network-legend sub,
-  .network-legend sup {
-    font-size: 0.72em;
-    line-height: 0;
+  .plate-hint {
+    color: var(--text-subtle);
+    white-space: nowrap;
+    opacity: 0.8;
   }
 
   .dot {
@@ -1060,7 +1116,7 @@
   }
 
   .grid-dot {
-    background: rgba(120, 170, 255, 0.6);
+    background: rgba(120, 170, 255, 0.65);
   }
 
   .accent-dot {
@@ -1086,14 +1142,25 @@
     box-shadow: none;
   }
 
-  @media (max-width: 440px) {
+  @media (max-width: 640px) {
+    .canvas-stage {
+      height: 320px;
+    }
+
+    .plate-header,
+    .plate-footer {
+      padding: 8px 12px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .plate-hint,
     .legend-jumps {
       display: none;
     }
 
     .network-legend {
       gap: 10px;
-      right: 12px;
       font-size: 0.5625rem;
     }
   }
