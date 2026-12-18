@@ -40,6 +40,22 @@
 </svelte:head>
 
 <div class="post-layout">
+  {#if tocItems.length > 0}
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-label">On this page</p>
+      <nav class="toc-nav">
+        {#each tocItems as item}
+          <a
+            href="#{item.id}"
+            class="toc-link"
+            class:toc-h3={item.level === 3}
+            class:active={activeId === item.id}
+          >{item.text}</a>
+        {/each}
+      </nav>
+    </aside>
+  {/if}
+
   <div class="post-container">
     <a href="/{section}" class="back-link">&larr; Back to {section}</a>
 
@@ -65,22 +81,6 @@
       <svelte:component this={Content} />
     </article>
   </div>
-
-  {#if tocItems.length > 0}
-    <aside class="toc" aria-label="On this page">
-      <p class="toc-label">On this page</p>
-      <nav class="toc-nav">
-        {#each tocItems as item}
-          <a
-            href="#{item.id}"
-            class="toc-link"
-            class:toc-h3={item.level === 3}
-            class:active={activeId === item.id}
-          >{item.text}</a>
-        {/each}
-      </nav>
-    </aside>
-  {/if}
 </div>
 
 <style>
@@ -96,16 +96,19 @@
   /* ── Post content (centered 680px column) ─────────────── */
   .post-container {
     grid-column: 2;
+    grid-row: 1;
     min-width: 0;
     width: 100%;
   }
 
-  /* ── Right-rail TOC sidebar ───────────────────────────── */
+  /* ── Left-rail TOC sidebar ────────────────────────────── */
   .toc {
-    grid-column: 3;
+    grid-column: 1;
+    grid-row: 1;
     width: 100%;
-    max-width: 212px;
-    padding-left: 32px;
+    max-width: 204px;
+    padding-right: 28px;
+    padding-left: 0;
     position: sticky;
     top: calc(var(--nav-h) + 24px);
     max-height: calc(100vh - var(--nav-h) - 48px);
