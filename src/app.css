@@ -4,6 +4,7 @@
   --bg-surface: #101010;
   --bg-elevated: #161616;
   --text: #ededed;
+  --prose-ink: #c6cbd2;
   --text-muted: #9a9a9a;
   --text-subtle: #666666;
   --border: #1e1e1e;
@@ -43,6 +44,7 @@ html[data-theme="light"] {
   --bg-surface: #fafafa;
   --bg-elevated: #f3f4f6;
   --text: #14171a;
+  --prose-ink: #374151;
   --text-muted: #4b5563;
   --text-subtle: #7c8490;
   --border: #e6e8ec;

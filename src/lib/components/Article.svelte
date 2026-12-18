@@ -40,24 +40,6 @@
 </svelte:head>
 
 <div class="post-layout">
-  {#if tocItems.length > 0}
-    <aside class="toc">
-      <p class="toc-label">Contents</p>
-      <nav class="toc-nav">
-        {#each tocItems as item}
-          <a
-            href="#{item.id}"
-            class="toc-link"
-            class:toc-h3={item.level === 3}
-            class:active={activeId === item.id}
-          >{item.text}</a>
-        {/each}
-      </nav>
-    </aside>
-  {:else}
-    <div class="toc-spacer" aria-hidden="true"></div>
-  {/if}
-
   <div class="post-container">
     <a href="/{section}" class="back-link">&larr; Back to {section}</a>
 
@@ -83,6 +65,22 @@
       <svelte:component this={Content} />
     </article>
   </div>
+
+  {#if tocItems.length > 0}
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-label">On this page</p>
+      <nav class="toc-nav">
+        {#each tocItems as item}
+          <a
+            href="#{item.id}"
+            class="toc-link"
+            class:toc-h3={item.level === 3}
+            class:active={activeId === item.id}
+          >{item.text}</a>
+        {/each}
+      </nav>
+    </aside>
+  {/if}
 </div>
 
 <style>
@@ -90,24 +88,29 @@
     max-width: var(--page-w);
     margin: 0 auto;
     padding: 0 28px;
-    display: flex;
-    gap: 64px;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
+    align-items: start;
   }
 
-  /* ── TOC sidebar ───────────────────────────────────────── */
-  .toc,
-  .toc-spacer {
-    width: 200px;
-    flex-shrink: 0;
+  /* ── Post content (centered 680px column) ─────────────── */
+  .post-container {
+    grid-column: 2;
+    min-width: 0;
+    width: 100%;
   }
 
+  /* ── Right-rail TOC sidebar ───────────────────────────── */
   .toc {
+    grid-column: 3;
+    width: 100%;
+    max-width: 212px;
+    padding-left: 32px;
     position: sticky;
-    top: calc(var(--nav-h) + 28px);
-    max-height: calc(100vh - var(--nav-h) - 56px);
+    top: calc(var(--nav-h) + 24px);
+    max-height: calc(100vh - var(--nav-h) - 48px);
     overflow-y: auto;
-    padding-top: 72px;
+    padding-top: 84px;
   }
 
   .toc-label {
@@ -116,7 +119,7 @@
     color: var(--text-subtle);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .toc-nav {
@@ -127,11 +130,11 @@
 
   .toc-link {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.71875rem;
     font-family: var(--font-body);
     color: var(--text-subtle);
-    line-height: 1.5;
-    padding: 5px 10px;
+    line-height: 1.45;
+    padding: 4px 10px;
     border-left: 1px solid var(--border);
     transition: color 0.15s, border-color 0.15s;
     white-space: nowrap;
@@ -150,21 +153,16 @@
   }
 
   .toc-link.active {
-    color: var(--accent);
-    border-left-color: var(--accent);
+    color: var(--text);
+    border-left-color: var(--text);
+    font-weight: 500;
   }
 
-  /* ── Post content ──────────────────────────────────────── */
-  .post-container {
-    min-width: 0;
-    flex: 1;
-    max-width: var(--prose-w);
-  }
-
+  /* ── Header ───────────────────────────────────────────── */
   .back-link {
     display: inline-block;
-    margin: 32px 0 28px;
-    font-size: 0.75rem;
+    margin: 24px 0 18px;
+    font-size: 0.6875rem;
     font-family: var(--font-mono);
     color: var(--text-subtle);
     transition: color 0.15s;
@@ -176,37 +174,37 @@
   }
 
   .post-header {
-    margin-bottom: 36px;
-    padding-bottom: 24px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
     border-bottom: 1px solid var(--border);
   }
 
   .article-tags {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   h1 {
     font-family: var(--font-heading);
-    font-size: clamp(2rem, 3.6vw, 2.5rem);
+    font-size: clamp(1.75rem, 3vw, 2.15rem);
     font-weight: 500;
     letter-spacing: -0.02em;
-    line-height: 1.12;
+    line-height: 1.15;
     color: var(--text);
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
 
   .post-lead {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     color: var(--text-muted);
-    line-height: 1.65;
-    margin-bottom: 16px;
+    line-height: 1.55;
+    margin-bottom: 12px;
   }
 
   .post-byline {
     display: flex;
     gap: 14px;
     align-items: center;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     color: var(--text-subtle);
@@ -219,123 +217,157 @@
   /* ── Prose ─────────────────────────────────────────────── */
   :global(.prose) {
     font-family: var(--font-body);
-    font-size: 0.875rem;
-    line-height: 1.82;
-    letter-spacing: -0.004em;
-    color: var(--text);
-    padding-bottom: 72px;
+    font-size: 0.84375rem;
+    line-height: 1.66;
+    letter-spacing: -0.003em;
+    color: var(--prose-ink);
+    padding-bottom: 64px;
   }
 
   :global(.prose h1),
   :global(.prose h2),
   :global(.prose h3),
   :global(.prose h4) {
-    font-family: var(--font-heading);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    margin: 2em 0 0.6em;
-    line-height: 1.22;
+    font-family: var(--font-body);
     color: var(--text);
     scroll-margin-top: calc(var(--nav-h) + 20px);
   }
 
-  :global(.prose h2) { font-size: 1.25rem; margin: 2.2em 0 0.65em; }
-  :global(.prose h3) { font-size: 1rem; margin: 1.9em 0 0.55em; }
-  :global(.prose h4) { font-size: 0.875rem; color: var(--text-muted); }
+  :global(.prose h2) {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+    margin: 2em 0 0.6em;
+    line-height: 1.35;
+  }
+
+  :global(.prose h3) {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 1.6em 0 0.45em;
+    line-height: 1.3;
+  }
+
+  :global(.prose h4) {
+    font-size: 0.84375rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 1.4em 0 0.4em;
+    line-height: 1.35;
+  }
 
   :global(.prose p) {
-    margin: 1.2em 0;
-    color: var(--text);
+    margin: 0.85em 0;
+    color: var(--prose-ink);
   }
 
   :global(.prose a) {
-    color: var(--accent);
+    color: var(--text);
     text-decoration: underline;
     text-underline-offset: 3px;
-    text-decoration-color: rgba(230, 73, 128, 0.35);
+    text-decoration-color: var(--border-strong);
+    transition: color 0.15s, text-decoration-color 0.15s;
   }
 
   :global(.prose a:hover) {
-    color: var(--accent-hover);
-    text-decoration-color: var(--accent-hover);
+    color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
-  :global(.prose strong) { font-weight: 600; }
+  :global(.prose strong) {
+    font-weight: 600;
+    color: var(--text);
+  }
+
   :global(.prose em) { font-style: italic; }
 
   :global(.prose ul),
   :global(.prose ol) {
-    padding-left: 1.4em;
-    margin: 1.05em 0;
+    padding-left: 1.35em;
+    margin: 0.75em 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
 
   :global(.prose li) {
-    color: var(--text);
-    line-height: 1.78;
+    color: var(--prose-ink);
+    line-height: 1.62;
   }
 
   :global(.prose blockquote) {
-    border-left: 2px solid var(--accent);
-    padding: 2px 0 2px 18px;
-    margin: 1.5em 0;
+    border-left: 2px solid var(--border-strong);
+    padding: 2px 0 2px 14px;
+    margin: 0.95em 0;
     color: var(--text-muted);
-    font-size: 0.84375rem;
-    line-height: 1.78;
+    font-size: 0.8125rem;
+    line-height: 1.6;
   }
+
+  :global(.prose blockquote p) {
+    margin: 0.35em 0;
+    color: var(--text-muted);
+  }
+
+  :global(.prose blockquote p:first-child) { margin-top: 0; }
+  :global(.prose blockquote p:last-child) { margin-bottom: 0; }
 
   :global(.prose hr) {
     border: none;
     border-top: 1px solid var(--border);
-    margin: 2.2em 0;
+    margin: 1.6em 0;
   }
 
   :global(.prose code:not(pre code)) {
     font-family: var(--font-mono);
-    font-size: 0.8em;
+    font-size: 0.84em;
     background: var(--bg-elevated);
     border: 1px solid var(--border);
-    padding: 1px 5px;
+    padding: 1px 4px;
     border-radius: 3px;
-    color: var(--accent);
+    color: var(--text);
   }
 
   :global(.prose pre) {
     background: var(--code-bg);
-    border-radius: 4px;
-    padding: 14px 18px;
-    overflow-x: auto;
-    margin: 1.3em 0;
     border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 9px 13px;
+    margin: 0.75em 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.45;
     max-width: 100%;
   }
 
   :global(.prose pre code) {
-    font-family: var(--font-mono);
-    font-size: 0.78125rem;
+    display: block;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
     color: var(--code-text);
     background: none;
     border: none;
     padding: 0;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
+    overflow-wrap: normal;
     tab-size: 2;
   }
 
   :global(.prose table) {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.84375rem;
-    margin: 1.4em 0;
+    font-size: 0.8125rem;
+    margin: 1.15em 0;
     font-family: var(--font-body);
   }
 
   :global(.prose th) {
     text-align: left;
-    padding: 8px 12px 8px 0;
+    padding: 7px 12px 7px 0;
     border-bottom: 2px solid var(--border);
     font-size: 0.6875rem;
     font-family: var(--font-mono);
@@ -346,9 +378,9 @@
   }
 
   :global(.prose td) {
-    padding: 9px 12px 9px 0;
+    padding: 8px 12px 8px 0;
     border-bottom: 1px solid var(--border);
-    color: var(--text);
+    color: var(--prose-ink);
     vertical-align: top;
   }
 
@@ -357,27 +389,25 @@
   :global(.prose img) {
     max-width: 100%;
     border-radius: 4px;
-    margin: 1.4em 0;
+    margin: 1.15em 0;
     border: 1px solid var(--border);
     display: block;
   }
 
-  /* ── Wide interactive figure breakout ─────────────────── */
-  @media (min-width: 1160px) {
-    :global(.prose .figure-wide) {
-      width: min(820px, calc(100vw - 320px));
-    }
+  :global(.prose .figure-wide) {
+    width: 100%;
+    max-width: 100%;
   }
 
   /* ── Responsive ────────────────────────────────────────── */
-  @media (max-width: 960px) {
-    .toc,
-    .toc-spacer {
+  @media (max-width: 1059px) {
+    .toc {
       display: none;
     }
 
     .post-layout {
-      max-width: 716px;
+      display: block;
+      max-width: 736px;
     }
   }
 
