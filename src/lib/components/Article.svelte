@@ -196,9 +196,9 @@
   }
 
   .post-lead {
-    font-size: 1rem;
+    font-size: 0.9375rem;
     color: var(--text-muted);
-    line-height: 1.55;
+    line-height: 1.65;
     margin-bottom: 16px;
   }
 
@@ -219,8 +219,9 @@
   /* ── Prose ─────────────────────────────────────────────── */
   :global(.prose) {
     font-family: var(--font-body);
-    font-size: 0.96875rem;
-    line-height: 1.72;
+    font-size: 0.875rem;
+    line-height: 1.82;
+    letter-spacing: -0.004em;
     color: var(--text);
     padding-bottom: 72px;
   }
@@ -238,12 +239,12 @@
     scroll-margin-top: calc(var(--nav-h) + 20px);
   }
 
-  :global(.prose h2) { font-size: 1.375rem; }
-  :global(.prose h3) { font-size: 1.075rem; }
-  :global(.prose h4) { font-size: 0.95rem; color: var(--text-muted); }
+  :global(.prose h2) { font-size: 1.25rem; margin: 2.2em 0 0.65em; }
+  :global(.prose h3) { font-size: 1rem; margin: 1.9em 0 0.55em; }
+  :global(.prose h4) { font-size: 0.875rem; color: var(--text-muted); }
 
   :global(.prose p) {
-    margin: 1em 0;
+    margin: 1.2em 0;
     color: var(--text);
   }
 
@@ -265,15 +266,15 @@
   :global(.prose ul),
   :global(.prose ol) {
     padding-left: 1.4em;
-    margin: 0.9em 0;
+    margin: 1.05em 0;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
   }
 
   :global(.prose li) {
     color: var(--text);
-    line-height: 1.65;
+    line-height: 1.78;
   }
 
   :global(.prose blockquote) {
@@ -281,7 +282,8 @@
     padding: 2px 0 2px 18px;
     margin: 1.5em 0;
     color: var(--text-muted);
-    font-size: 0.9375rem;
+    font-size: 0.84375rem;
+    line-height: 1.78;
   }
 
   :global(.prose hr) {
