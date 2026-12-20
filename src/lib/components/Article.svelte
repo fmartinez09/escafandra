@@ -85,15 +85,16 @@
 
 <style>
   .post-layout {
-    max-width: var(--page-w);
+    max-width: 1480px;
     margin: 0 auto;
-    padding: 0 28px;
+    padding: 0 36px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
+    grid-template-columns: minmax(200px, 1fr) minmax(0, var(--prose-w)) minmax(200px, 1fr);
+    column-gap: clamp(60px, 5.5vw, 96px);
     align-items: start;
   }
 
-  /* ── Post content (centered 680px column) ─────────────── */
+  /* ── Post content (centered 760px column) ─────────────── */
   .post-container {
     grid-column: 2;
     grid-row: 1;
@@ -106,11 +107,11 @@
     grid-column: 1;
     grid-row: 1;
     width: 100%;
-    max-width: 204px;
-    padding-right: 28px;
+    max-width: 224px;
+    justify-self: start;
     padding-left: 0;
     position: sticky;
-    top: calc(var(--nav-h) + 24px);
+    top: calc(var(--nav-h) + 28px);
     max-height: calc(100vh - var(--nav-h) - 48px);
     overflow-y: auto;
     padding-top: 84px;
@@ -122,7 +123,7 @@
     color: var(--text-subtle);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .toc-nav {
@@ -133,21 +134,21 @@
 
   .toc-link {
     display: block;
-    font-size: 0.71875rem;
+    font-size: 0.735rem;
     font-family: var(--font-body);
     color: var(--text-subtle);
-    line-height: 1.45;
-    padding: 4px 10px;
+    line-height: 1.4;
+    padding: 5px 0 5px 14px;
     border-left: 1px solid var(--border);
-    transition: color 0.15s, border-color 0.15s;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .toc-link.toc-h3 {
-    padding-left: 20px;
-    font-size: 0.6875rem;
+    padding-left: 24px;
+    font-size: 0.7rem;
   }
 
   .toc-link:hover {
@@ -158,6 +159,7 @@
   .toc-link.active {
     color: var(--text);
     border-left-color: var(--text);
+    box-shadow: inset 1px 0 0 var(--text);
     font-weight: 500;
   }
 
@@ -188,7 +190,7 @@
 
   h1 {
     font-family: var(--font-heading);
-    font-size: clamp(1.75rem, 3vw, 2.15rem);
+    font-size: clamp(1.75rem, 2.8vw, 2.1rem);
     font-weight: 500;
     letter-spacing: -0.02em;
     line-height: 1.15;
@@ -220,8 +222,8 @@
   /* ── Prose ─────────────────────────────────────────────── */
   :global(.prose) {
     font-family: var(--font-body);
-    font-size: 0.84375rem;
-    line-height: 1.66;
+    font-size: 0.875rem;
+    line-height: 1.68;
     letter-spacing: -0.003em;
     color: var(--prose-ink);
     padding-bottom: 64px;
@@ -254,7 +256,7 @@
   }
 
   :global(.prose h4) {
-    font-size: 0.84375rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--text-muted);
     margin: 1.4em 0 0.4em;
@@ -337,12 +339,12 @@
     background: var(--code-bg);
     border: 1px solid var(--border);
     border-radius: 3px;
-    padding: 9px 13px;
+    padding: 10px 14px;
     margin: 0.75em 0;
     overflow-x: auto;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    line-height: 1.45;
+    line-height: 1.48;
     max-width: 100%;
   }
 
@@ -403,6 +405,20 @@
   }
 
   /* ── Responsive ────────────────────────────────────────── */
+  @media (max-width: 1380px) {
+    .post-layout {
+      max-width: 1120px;
+      padding: 0 28px;
+      grid-template-columns: 210px minmax(0, var(--prose-w));
+      column-gap: clamp(48px, 5vw, 72px);
+      justify-content: center;
+    }
+
+    .toc {
+      max-width: 210px;
+    }
+  }
+
   @media (max-width: 1059px) {
     .toc {
       display: none;
@@ -410,7 +426,8 @@
 
     .post-layout {
       display: block;
-      max-width: 736px;
+      max-width: calc(var(--prose-w) + 56px);
+      padding: 0 28px;
     }
   }
 

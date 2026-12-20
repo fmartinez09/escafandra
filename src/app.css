@@ -17,6 +17,19 @@
   --code-bg: #121212;
   --code-text: #e2e8f0;
 
+  /* Anthropic-inspired Pill & Dropdown Tokens (Dark) */
+  --pill-bg: rgba(255, 255, 255, 0.045);
+  --pill-border: rgba(255, 255, 255, 0.11);
+  --pill-border-hover: rgba(255, 255, 255, 0.24);
+  --pill-active-bg: #ededed;
+  --pill-active-text: #0a0a0a;
+  --menu-bg: rgba(18, 18, 20, 0.94);
+  --menu-border: rgba(255, 255, 255, 0.16);
+  --menu-inner-highlight: rgba(255, 255, 255, 0.06);
+  --menu-item-hover: rgba(255, 255, 255, 0.075);
+  --menu-shadow: 0 18px 44px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.34);
+  --preview-frame-bg: #141416;
+
   /* Interactive Figure Palette (Dark) */
   --fig-bg: #0e0e0e;
   --fig-grid: #1f1f1f;
@@ -40,15 +53,15 @@
 
 /* ── Light theme ──────────────────────────────────────── */
 html[data-theme="light"] {
-  --bg: #ffffff;
-  --bg-surface: #fafafa;
-  --bg-elevated: #f3f4f6;
+  --bg: #f8f8f6;
+  --bg-surface: #f1f0ec;
+  --bg-elevated: #e8e6e0;
   --text: #14171a;
   --prose-ink: #374151;
   --text-muted: #4b5563;
   --text-subtle: #7c8490;
-  --border: #e6e8ec;
-  --border-strong: #cfd5dd;
+  --border: #e2e0d9;
+  --border-strong: #c8c5bc;
   --accent: #d6336c;
   --accent-hover: #e64980;
   --accent-muted: rgba(214, 51, 108, 0.08);
@@ -56,6 +69,19 @@ html[data-theme="light"] {
   --green-muted: rgba(75, 85, 99, 0.06);
   --code-bg: #f8f9fa;
   --code-text: #2b303a;
+
+  /* Anthropic-inspired Pill & Dropdown Tokens (Light) */
+  --pill-bg: rgba(24, 24, 23, 0.045);
+  --pill-border: rgba(24, 24, 23, 0.11);
+  --pill-border-hover: rgba(24, 24, 23, 0.26);
+  --pill-active-bg: #181817;
+  --pill-active-text: #faf9f6;
+  --menu-bg: rgba(250, 249, 246, 0.96);
+  --menu-border: rgba(24, 24, 23, 0.16);
+  --menu-inner-highlight: rgba(255, 255, 255, 0.85);
+  --menu-item-hover: rgba(24, 24, 23, 0.065);
+  --menu-shadow: 0 16px 40px rgba(24, 24, 23, 0.10), 0 2px 8px rgba(24, 24, 23, 0.05);
+  --preview-frame-bg: #ffffff;
 
   /* Interactive Figure Palette (Light) */
   --fig-bg: #fafafa;
@@ -84,9 +110,9 @@ html[data-theme="light"] {
   --font-heading: 'Newsreader', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --page-w: 1120px;
-  --prose-w: 660px;
+  --prose-w: 760px;
   --max-w: 760px;
-  --nav-h: 52px;
+  --nav-h: 60px;
 }
 
 *, *::before, *::after {

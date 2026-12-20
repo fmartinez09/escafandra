@@ -1,19 +1,20 @@
 import { getEntries } from '$lib/content.js';
 import { SECTIONS } from '$lib/content-metadata.js';
 
-export function load() {
-  const sections = SECTIONS.map((section, index) => {
-    const all = getEntries(section.id);
-    return {
-      ...section,
-      index: String(index + 1).padStart(2, '0'),
-      total: all.length,
-      entries: all.slice(0, 4),
-    };
-  });
-
+function loadSection(id, limit = 6) {
+  const meta = SECTIONS.find(section => section.id === id);
+  const all = getEntries(id);
   return {
-    sections,
-    totalEntries: sections.reduce((sum, s) => sum + s.total, 0),
+    ...meta,
+    total: all.length,
+    entries: all.slice(0, limit),
+  };
+}
+
+export function load() {
+  return {
+    notes: loadSection('notes', 6),
+    research: loadSection('research', 6),
+    projects: loadSection('projects', 6),
   };
 }

@@ -1,6 +1,9 @@
 <script>
   import { onMount } from 'svelte';
 
+  export let variant = 'plate';
+  export let cornerSignature = '';
+
   let canvas;
   let container;
   let stage;
@@ -102,9 +105,9 @@
     let height = 430;
     let dpr = 1;
 
-    // Grid system (kept identical in density & KG capability)
+    // Grid system (adaptive spacing keeps ultrawide banners smooth at 60fps)
     let grid = [];
-    const spacing = 12;
+    let spacing = 12;
     let cols = 0;
     let rows = 0;
 
@@ -112,8 +115,8 @@
     const mouse = { x: -1000, y: -1000, active: false };
 
     const colors = {
-      bg: '#111111',
-      haloRgb: '17, 17, 17',
+      bg: '#101010',
+      haloRgb: '16, 16, 16',
       nodeBase: '120, 170, 255',
       accent: '230, 73, 128',
       kgLine: '255, 255, 255',
@@ -164,16 +167,16 @@
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
       if (isLight) {
-        colors.bg = '#fafafa';
-        colors.haloRgb = '250, 250, 250';
+        colors.bg = '#f1f0ec';
+        colors.haloRgb = '241, 240, 236';
         colors.nodeBase = '37, 99, 235';
         colors.accent = '214, 51, 108';
         colors.kgLine = '17, 24, 39';
         colors.labelBase = '30, 64, 175';
         colors.labelBright = '15, 23, 42';
       } else {
-        colors.bg = '#111111';
-        colors.haloRgb = '17, 17, 17';
+        colors.bg = '#101010';
+        colors.haloRgb = '16, 16, 16';
         colors.nodeBase = '120, 170, 255';
         colors.accent = '230, 73, 128';
         colors.kgLine = '255, 255, 255';
@@ -192,11 +195,13 @@
     let jumpPulses = [];
 
     function makeNode(id, sym, sub, sup, tagKind, tagText, colFrac, lane, isLimit = false) {
-      const padX = Math.max(40, width * 0.075);
-      const usableW = Math.max(120, width - padX * 2);
+      const padX = Math.max(40, Math.min(88, width * 0.075));
+      const maxSpan = variant === 'banner' ? 1040 : width;
+      const usableW = Math.max(120, Math.min(width - padX * 2, maxSpan));
+      const startX = (width - usableW) * 0.5;
       const centerY = height * 0.47;
       const spreadY = Math.min(92, height * 0.27);
-      const bx = padX + usableW * colFrac;
+      const bx = startX + usableW * colFrac;
       const by = centerY + lane * spreadY;
       return {
         id,
@@ -337,6 +342,7 @@
 
     function initSystem() {
       grid = [];
+      spacing = width > 1600 ? 16 : width > 1100 ? 14 : 12;
       cols = Math.ceil(width / spacing) + 2;
       rows = Math.ceil(height / spacing) + 2;
 
@@ -429,6 +435,16 @@
 
     resize();
     window.addEventListener('resize', resize);
+
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined' && stage) {
+      resizeObserver = new ResizeObserver(() => {
+        if (!destroyed && stage && (stage.clientWidth !== width || stage.clientHeight !== height)) {
+          resize();
+        }
+      });
+      resizeObserver.observe(stage);
+    }
 
     // Propagating waves state (preserved intact)
     const waves = [];
@@ -907,8 +923,8 @@
           );
         }
 
-        // Track potential KG Nodes (exact threshold preserved)
-        if (p.isKgCapable && totalActivation > 0.8) {
+        // Track potential KG Nodes (capped at 60 so triple triangle loop stays smooth on ultrawide)
+        if (p.isKgCapable && totalActivation > 0.8 && activeKgNodes.length < 60) {
           activeKgNodes.push({
             x: p.x,
             y: p.y,
@@ -982,6 +998,7 @@
       destroyed = true;
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', resize);
+      if (resizeObserver) resizeObserver.disconnect();
       observer.disconnect();
       if (canvas) {
         canvas.removeEventListener('mousemove', handleMouseMove);
@@ -991,34 +1008,74 @@
   });
 </script>
 
-<figure class="network-plate" bind:this={container} aria-label="Interactive Arithmetical Hierarchy field">
-  <div class="plate-header">
-    <span class="plate-title">
-      <span class="plate-id">FIG. 00</span>
-      <span>ARITHMETICAL HIERARCHY</span>
-    </span>
-    <span class="plate-formula">&Delta;<sub>0</sub><sup>0</sup> &rarr; &Delta;<sub>1</sub><sup>1</sup> (&omega;<sub>1</sub><sup>CK</sup>)</span>
-  </div>
+{#if variant === 'banner'}
+  <section class="network-banner" bind:this={container} aria-label="Interactive Arithmetical Hierarchy banner">
+    <div class="canvas-stage banner-stage" bind:this={stage}>
+      <canvas bind:this={canvas}></canvas>
+      {#if cornerSignature}
+        <div class="banner-signature-wrap" aria-hidden="true">
+          <div class="banner-signature-inner">
+            <span class="banner-signature">{cornerSignature}</span>
+          </div>
+        </div>
+      {/if}
+    </div>
 
-  <div class="canvas-stage" bind:this={stage}>
-    <canvas bind:this={canvas}></canvas>
-  </div>
+    <div class="banner-meta">
+      <div class="banner-meta-inner">
+        <span class="plate-title">
+          <span class="plate-id">FIG. 00</span>
+          <span>ARITHMETICAL HIERARCHY</span>
+          <span class="plate-formula">&Delta;<sub>0</sub><sup>0</sup> &rarr; &Delta;<sub>1</sub><sup>1</sup> (&omega;<sub>1</sub><sup>CK</sup>)</span>
+        </span>
 
-  <div class="plate-footer">
-    <div class="network-legend">
-      <div class="legend-item">
-        <span class="dot grid-dot"></span> Arithmetical Field
-      </div>
-      <div class="legend-item legend-jumps">
-        <span class="dot accent-dot"></span> Turing Jumps
-      </div>
-      <div class="legend-item">
-        <span class="dot node-dot"></span> Activation Clusters
+        <div class="banner-meta-right">
+          <div class="network-legend">
+            <div class="legend-item">
+              <span class="dot grid-dot"></span> Arithmetical Field
+            </div>
+            <div class="legend-item legend-jumps">
+              <span class="dot accent-dot"></span> Turing Jumps
+            </div>
+            <div class="legend-item">
+              <span class="dot node-dot"></span> Activation Clusters
+            </div>
+          </div>
+          <span class="plate-hint">Hover to perturb</span>
+        </div>
       </div>
     </div>
-    <span class="plate-hint">Hover to perturb</span>
-  </div>
-</figure>
+  </section>
+{:else}
+  <figure class="network-plate" bind:this={container} aria-label="Interactive Arithmetical Hierarchy field">
+    <div class="plate-header">
+      <span class="plate-title">
+        <span class="plate-id">FIG. 00</span>
+        <span>ARITHMETICAL HIERARCHY</span>
+      </span>
+      <span class="plate-formula">&Delta;<sub>0</sub><sup>0</sup> &rarr; &Delta;<sub>1</sub><sup>1</sup> (&omega;<sub>1</sub><sup>CK</sup>)</span>
+    </div>
+
+    <div class="canvas-stage" bind:this={stage}>
+      <canvas bind:this={canvas}></canvas>
+    </div>
+
+    <div class="plate-footer">
+      <div class="network-legend">
+        <div class="legend-item">
+          <span class="dot grid-dot"></span> Arithmetical Field
+        </div>
+        <div class="legend-item legend-jumps">
+          <span class="dot accent-dot"></span> Turing Jumps
+        </div>
+        <div class="legend-item">
+          <span class="dot node-dot"></span> Activation Clusters
+        </div>
+      </div>
+      <span class="plate-hint">Hover to perturb</span>
+    </div>
+  </figure>
+{/if}
 
 <style>
   .network-plate {
@@ -1070,6 +1127,69 @@
     white-space: nowrap;
   }
 
+  .network-banner {
+    width: 100%;
+    position: relative;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .banner-stage {
+    height: 420px;
+  }
+
+  .banner-signature-wrap {
+    position: absolute;
+    inset: 0 0 auto 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .banner-signature-inner {
+    max-width: var(--page-w);
+    margin: 0 auto;
+    padding: 22px 28px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .banner-signature {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: color-mix(in srgb, var(--text) 72%, transparent);
+    line-height: 1.2;
+  }
+
+  .banner-meta {
+    border-top: 1px solid var(--border);
+  }
+
+  .banner-meta-inner {
+    max-width: var(--page-w);
+    margin: 0 auto;
+    padding: 9px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 0.625rem;
+    font-family: var(--font-mono);
+    color: var(--text-subtle);
+    letter-spacing: 0.04em;
+  }
+
+  .banner-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .banner-meta sub,
+  .banner-meta sup,
   .plate-header sub,
   .plate-header sup {
     font-size: 0.72em;
@@ -1142,9 +1262,31 @@
     box-shadow: none;
   }
 
+  @media (max-width: 960px) {
+    .banner-stage {
+      height: 340px;
+    }
+
+    .banner-meta-right .network-legend {
+      display: none;
+    }
+  }
+
   @media (max-width: 640px) {
     .canvas-stage {
       height: 320px;
+    }
+
+    .banner-stage {
+      height: 280px;
+    }
+
+    .banner-signature-inner {
+      padding: 14px 16px;
+    }
+
+    .banner-meta-inner {
+      padding: 8px 16px;
     }
 
     .plate-header,
@@ -1155,7 +1297,8 @@
 
   @media (max-width: 480px) {
     .plate-hint,
-    .legend-jumps {
+    .legend-jumps,
+    .banner-meta .plate-formula {
       display: none;
     }
 

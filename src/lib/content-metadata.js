@@ -42,6 +42,7 @@ export function createEntries(files) {
         title: metadata?.title ?? slug,
         date: metadata?.date ?? '',
         summary: metadata?.summary ?? metadata?.excerpt ?? '',
+        cover: typeof metadata?.cover === 'string' ? metadata.cover.trim() : '',
         tags: [...new Set(tags.map(tag => tag.trim()).filter(Boolean))],
       };
     })
